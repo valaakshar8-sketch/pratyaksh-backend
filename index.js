@@ -28,6 +28,57 @@ function writeJSON(file, data) {
     fs.writeFileSync(file, JSON.stringify(data, null, 2));
 }
 
+// ─── Share Landing Page ───────────────────────────────────
+app.get('/join/:roomId', (req, res) => {
+    const { roomId } = req.params;
+    const html = `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Join Pratyaksh Meeting - ${roomId}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+        <style>
+            body { 
+                background: #000; color: #fff; font-family: 'Poppins', sans-serif; 
+                display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; padding: 20px; text-align: center;
+            }
+            .card { background: #111; padding: 40px; border-radius: 24px; border: 1px solid #333; max-width: 400px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+            img { width: 80px; height: 80px; margin-bottom: 20px; }
+            h1 { margin: 0 0 10px 0; font-size: 24px; color: #fff; }
+            p { color: #888; margin-bottom: 30px; font-size: 14px; }
+            .btn { 
+                display: block; background: #1F6FEB; color: white; padding: 16px; text-decoration: none; border-radius: 12px; font-weight: 600; margin-bottom: 12px;
+                transition: transform 0.2s;
+            }
+            .btn:active { transform: scale(0.98); }
+            .btn-outline { background: transparent; border: 1px solid #1F6FEB; color: #1F6FEB; }
+            .room-id { font-family: monospace; letter-spacing: 2px; color: #FFF; font-size: 20px; margin-bottom: 20px; display: block; }
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <img src="https://pratyaksh-backend-1pratyaksh-backend.onrender.com/logo.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3665/3665917.png'" alt="Pratyaksh Logo">
+            <h1>Ready to join?</h1>
+            <p>Meeting ID:</p>
+            <span class="room-id">${roomId}</span>
+            <a href="pratyaksh://meeting?id=${roomId}" class="btn">JOIN IN PRATYAKSH APP</a>
+            <a href="#" class="btn btn-outline" onclick="alert('Contact the host for the APK file.')">DOWNLOAD APP</a>
+            <p style="font-size: 11px; margin-top: 20px; color: #555;">Install the Pratyaksh app to enjoy high-quality video meetings.</p>
+        </div>
+        <script>
+            // Auto-redirect to app after 1 second if possible
+            setTimeout(() => {
+                window.location.href = "pratyaksh://meeting?id=${roomId}";
+            }, 1000);
+        </script>
+    </body>
+    </html>
+    `;
+    res.send(html);
+});
+
 // ─── REST APIs ────────────────────────────────────────────
 app.get('/api/meetings',  (req, res) => res.json(readJSON(DB_FILE, [])));
 app.post('/api/meetings', (req, res) => {
